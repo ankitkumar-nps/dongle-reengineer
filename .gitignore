@@ -34,3 +34,8 @@ adb_keys
 
 # Third-party tool clones (not vendored)
 tools/edl/
+
+# Python
+__pycache__/
+*.pyc
+gateway/tests/_test_outbox.jsonl
