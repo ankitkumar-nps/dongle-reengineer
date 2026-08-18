@@ -1,0 +1,16 @@
+[Unit]
+Description=soul_gateway: sensor -> JSON -> ThingsBoard (over dongle's own uplink)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/soul_gateway.env
+ExecStart=/usr/bin/python3 /opt/soul_gateway/soul_gateway.py
+Restart=always
+RestartSec=5
+# store-and-forward buffer lives here
+StateDirectory=soul_gateway
+
+[Install]
+WantedBy=multi-user.target
