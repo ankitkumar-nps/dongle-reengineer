@@ -1,0 +1,37 @@
+From: dongle-reengineer session (2026-08-18)
+Subject: Make kinsamanka/OpenStick-Builder build on Ubuntu 26.04 (host) targeting Debian trixie rootfs
+
+Apply inside the cloned OpenStick-Builder tree:  git apply openstick-builder-ubuntu2604.patch
+
+--- a/scripts/install_deps.sh
++++ b/scripts/install_deps.sh
+@@ -20,6 +20,6 @@ apt install -y \
+     python3-cryptography \
+     python3-pyasn1-modules \
+     python3-pycryptodome \
+-    qemu-user-static \
++    qemu-user-binfmt \
+     unzip \
+     wget
+--- a/scripts/setup.sh
++++ b/scripts/setup.sh
+@@ -17,7 +17,7 @@ apt install -qqy --no-install-recommends \
+     dnsmasq \
+     hostapd \
+     iptables \
+-    libconfig9 \
++    libconfig11 \
+     locales \
+     modemmanager \
+     netcat-traditional \
+
+NOTE: also requires (not a code patch, do at build time):
+  1. symlink so debootstrap.sh's `which qemu-aarch64-static` resolves:
+        sudo ln -sf /usr/bin/qemu-aarch64 /usr/bin/qemu-aarch64-static
+     (on 26.04 qemu-user-binfmt ships the STATIC binary as qemu-aarch64, no -static suffix)
+  2. host apt date-check off (this box's clock ran hours behind real UTC):
+        /etc/apt/apt.conf.d/99no-check-date:
+          Acquire::Check-Date "false";
+          Acquire::Check-Valid-Until "false";
+  3. correct the clock before the in-chroot apt (sqv rejects "not-live-yet" signatures):
+        sudo date -s "$(curl -sI https://www.google.com | grep -i '^date:' | cut -d' ' -f2-)"
