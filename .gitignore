@@ -31,3 +31,6 @@ notes/pcb-*.md
 *.pem
 id_rsa*
 adb_keys
+
+# Third-party tool clones (not vendored)
+tools/edl/
