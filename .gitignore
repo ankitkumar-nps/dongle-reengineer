@@ -1,0 +1,33 @@
+# Working outputs — never commit
+backups/
+logs/
+build/kernel/
+build/rootfs/
+build/out/
+build/toolchain/
+notes/*.log
+notes/pcb-*.md
+
+# Captures and dumps
+*.img
+*.bin
+*.mbn
+*.elf
+*.pcap
+*.pcapng
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Credentials / secrets — belt-and-braces
+*.env
+.env
+.env.*
+*.key
+*.pem
+id_rsa*
+adb_keys
