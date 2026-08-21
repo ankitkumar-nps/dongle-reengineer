@@ -1,5 +1,43 @@
 # Session Context — Dongle Re-engineering (as of 2026-08-18)
 
+## ★★ UPDATE 2026-08-21 (session 3): OPENSTICK DEBIAN FLASHED & BOOTING ★★
+The dongle now runs mainline Debian. Flash complete, verified, device boots and is reachable.
+
+**What we did this session:**
+- Confirmed the OpenStick build was already complete in WSL Ubuntu (`~/OpenStick-Builder/files/`,
+  8 images). Staged to `build/out/openstick/` via `tools/win/stage-openstick-images.bat`.
+- EDL flash of lk2nd + boot-erase, then fastboot flash of the full image, then radio/IMEI
+  restore from `backups/full-20260818/`. All partitions wrote OKAY. Device rebooted into OpenStick.
+- **VERIFIED it's our build:** `Debian GNU/Linux 13 (trixie)`, kernel `6.6.0-msm8916 aarch64`,
+  hostname `openstick-debian`. SSH (OpenSSH 10.0p2 Debian) enabled+active. Planted marker
+  `/etc/dongle-forge-id` on the device as a permanent flash fingerprint.
+
+**HOW TO REACH IT (works now, over the USB gadget):**
+- Windows gets `192.168.5.242` on the RNDIS "Ethernet 5"; dongle = `192.168.5.1`.
+- `ssh user@192.168.5.1` (or root) — **password set to `openstick123`** this session
+  (was OpenStick default `user`/`1`). PasswordAuthentication enabled.
+- Non-interactive from WSL: `tools/wsl-dongle-ssh.sh` / `wsl-dongle-config.sh` (sshpass).
+
+**GOTCHAS learned this session (reusable):**
+- **Firehose re-init:** the FIRST edl.py op after a fresh `adb reboot edl` uses correct 512-byte
+  sectors; a SECOND edl.py invocation reconnecting to the resident loader gets a bogus
+  "Sector size in XML 4096 does not match disk sector size 512 / No storage drive number" and
+  the op SILENTLY no-ops (our first `e boot` printed "Erased" but didn't). FIX: make each critical
+  edl op the first op after a fresh `adb reboot edl`. Also always run `python -u` — edl stdout is
+  block-buffered to a file, so a working write looks hung until it exits.
+- **lk2nd fastboot on Windows is unusable with Zadig WinUSB:** device enumerates as `18D1:D00D`
+  but Google fastboot (37.0.1) + libusb can't open it (Zadig sets a generic interface GUID, not the
+  Android one). SOLUTION THAT WORKED: `usbipd-win` (`winget install dorssel.usbipd-win`) →
+  `usbipd bind --busid <id>` (elevated, UAC) → keep a WSL2 session alive (`wsl -- sleep 900`) →
+  `usbipd attach --wsl` → flash with WSL's Linux fastboot (`tools/wsl-flash-openstick.sh`). Flawless.
+
+**OPEN ITEM — WiFi is "ghost":** `wlan0` comes up but `wcn36xx` throws
+`hal_delete_sta_self response failed err=7` and nmcli hotspot fails. Root cause: (a) DTB is the
+default `msm8916-yiming-uz801v3.dtb` but our board is **UFI003** (wants `thwc-ufi001c`, NOT present
+in this image), and (b) `/lib/firmware/wlan/prima/` NV firmware is missing. Next session: add the
+UFI DTB + WCNSS/prima firmware, or drive uplink over LTE (needs SIM) instead. USB-gadget SSH works
+meanwhile.
+
 ## ★ UPDATE 2026-08-18 (session 2): EDL IS LIVE, DEVICE IS UNFUSED, BACKUP TAKEN ★
 The big blockers are cleared. We are now in EDL and can read/write the dongle.
 
